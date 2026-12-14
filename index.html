@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JIMMY — Graphic Artist & Developer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Great+Vibes&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Anton', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+            script: ['Great Vibes', 'cursive'],
+          },
+          colors: {
+            purewhite: '#FFFFFF',
+            peachsand: '#F9C995',
+            goldentan: '#B99A6B',
+            chestnut: '#865928',
+            deepumber: '#5C3206',
+            darkumber: '#221103',
+            espresso: '#331B06',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Default: Rich Dark Brown / Deep Umber & Warm Peach Palette */
+    :root,
+    html.dark {
+      --bg-primary: #221103;
+      --bg-card: #331B06;
+      --bg-card-hover: #442408;
+      --text-primary: #FFFFFF;
+      --text-muted: #F9C995;
+      --accent: #F9C995;
+      --accent-hover: #B99A6B;
+      --border-hairline: rgba(185, 154, 107, 0.28);
+      --hero-grad-top: #FFFFFF;
+      --hero-grad-mid: #F9C995;
+      --hero-grad-low: #865928;
+      --hero-grad-bottom: rgba(34, 17, 3, 0.08);
+    }
+
+    /* Optional Toggle: Crisp Pure White & Chestnut Light Mode */
+    html.light {
+      --bg-primary: #FFFFFF;
+      --bg-card: rgba(249, 201, 149, 0.22);
+      --bg-card-hover: rgba(249, 201, 149, 0.38);
+      --text-primary: #5C3206;
+      --text-muted: #865928;
+      --accent: #865928;
+      --accent-hover: #5C3206;
+      --border-hairline: rgba(185, 154, 107, 0.42);
+      --hero-grad-top: #5C3206;
+      --hero-grad-mid: #865928;
+      --hero-grad-low: #B99A6B;
+      --hero-grad-bottom: rgba(249, 201, 149, 0.25);
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      transition: background-color 0.4s cubic-bezier(0.16, 1, 0.3, 1), color 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      overflow-x: hidden;
+    }
+
+    .hairline-b {
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .hairline-t {
+      border-top: 1px solid var(--border-hairline);
+    }
+    .hairline-border {
+      border: 1px solid var(--border-hairline);
+    }
+
+    /* Giant Hero Wordmark Styling fading smoothly into Dark Brown */
+    .hero-wordmark {
+      font-family: 'Anton', sans-serif;
+      line-height: 0.85;
+      letter-spacing: -0.01em;
+      background: linear-gradient(
+        180deg,
+        var(--hero-grad-top) 0%,
+        var(--hero-grad-mid) 44%,
+        var(--hero-grad-low) 78%,
+        var(--hero-grad-bottom) 100%
+      );
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      user-select: none;
+    }
+
+    /* Smooth bottom dissolve on hero portrait into dark brown canvas */
+    .portrait-fade-mask {
+      mask-image: linear-gradient(to bottom, black 74%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, black 74%, transparent 100%);
+    }
+
+    /* Soft feathered fade on left, right, top, and bottom edges of centered video */
+    .video-feathered-mask {
+      mask-image:
+        linear-gradient(to right, transparent 0%, black 14%, black 86%, transparent 100%),
+        linear-gradient(to bottom, transparent 0%, black 10%, black 90%, transparent 100%);
+      -webkit-mask-image:
+        linear-gradient(to right, transparent 0%, black 14%, black 86%, transparent 100%),
+        linear-gradient(to bottom, transparent 0%, black 10%, black 90%, transparent 100%);
+      mask-composite: intersect;
+      -webkit-mask-composite: source-in;
+    }
+
+    /* Intro Overlay & FLIP Signature Animation */
+    #introOverlay {
+      background-color: var(--bg-primary);
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.85s;
+    }
+    #introOverlay.fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    #introSignatureMover {
+      will-change: transform, width, height;
+      transition: transform 1.05s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .intro-signature-path {
+      stroke-dasharray: 950;
+      stroke-dashoffset: 950;
+    }
+
+    .intro-signature-path.is-writing {
+      animation: drawIntroSignature 1.85s cubic-bezier(0.35, 0, 0.25, 1) forwards;
+    }
+
+    @keyframes drawIntroSignature {
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    /* Hero staggered reveal after signature glides home */
+    .hero-reveal-item {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    body.hero-revealed .hero-reveal-item {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Glowing availability pulse */
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 0.55; }
+    }
+    .status-dot {
+      animation: pulseDot 2.2s infinite ease-in-out;
+    }
+
+    /* Custom subtle warm scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-primary);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #865928;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#F9C995] selection:text-[#221103] overflow-hidden">
+
+  <!-- Full-Screen Intro Preloader Overlay (Signature writes in center, then glides to bottom-left) -->
+  <div id="introOverlay" class="fixed inset-0 z-[100] flex items-center justify-center">
+    <div id="introSignatureMover" class="relative w-64 sm:w-80 md:w-96 h-28 sm:h-32 flex items-center justify-center text-[var(--text-primary)]">
+      <svg id="introSignatureSvg" viewBox="0 0 280 95" fill="none" class="w-full h-full overflow-visible">
+        <defs>
+          <filter id="penGlow" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="2.5" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+        <path
+          id="introSignaturePath"
+          class="intro-signature-path"
+          d="M28 54 C12 52, 8 34, 28 24 C48 14, 78 14, 72 42 C67 64, 52 86, 36 86 C23 86, 25 69, 44 61 C62 53, 81 47, 89 41 C91 49, 89 58, 95 58 C101 58, 108 44, 113 44 C117 44, 116 57, 121 57 C126 57, 132 45, 137 45 C141 45, 141 57, 147 57 C153 57, 160 44, 165 44 C169 44, 169 57, 174 57 C180 57, 186 45, 191 45 C195 45, 195 57, 201 57 C207 57, 214 45, 219 45 C223 45, 222 57, 228 57 C235 57, 241 46, 246 46 C249 54, 245 78, 232 82 C222 85, 224 68, 244 61 C256 57, 267 56, 274 56"
+          stroke="currentColor"
+          stroke-width="2.1"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <circle id="introSignatureDot" cx="94" cy="31" r="1.8" fill="currentColor" class="opacity-0 transition-opacity duration-300" />
+        <!-- Glowing Warm Peach Pen Tip Tracing the Stroke -->
+        <circle id="penTipDot" cx="28" cy="54" r="3.2" fill="#F9C995" filter="url(#penGlow)" class="opacity-0" />
+      </svg>
+    </div>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-[var(--bg-primary)]/90 transition-colors duration-300 hero-reveal-item">
+    <div class="max-w-[1440px] mx-auto px-5 sm:px-10 h-16 flex items-center justify-between">
+      <!-- Brand Wordmark (Click to replay signature intro) -->
+      <a href="#" id="brandReplayBtn" title="Replay Jimmy signature intro" class="font-mono text-xs sm:text-sm font-medium tracking-[0.28em] uppercase hover:text-[var(--accent)] transition-colors">
+        JIMMY
+      </a>
+
+      <!-- Right Nav Controls -->
+      <nav class="flex items-center gap-4 sm:gap-7">
+        <div class="hidden md:flex items-center gap-7 font-mono text-[11px] tracking-[0.18em] uppercase text-[var(--text-muted)]">
+          <a href="#about" class="hover:text-[var(--text-primary)] transition-colors">About</a>
+          <a href="#contact" class="hover:text-[var(--text-primary)] transition-colors">Contact</a>
+        </div>
+
+        <span class="hidden md:inline-block h-3.5 w-[1px] bg-[#B99A6B]/40"></span>
+
+        <!-- Index Drawer Trigger -->
+        <button id="indexToggleBtn" type="button" class="flex items-center gap-2 font-mono text-[11px] tracking-[0.18em] uppercase text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors py-2 px-1">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
+            <line x1="2" y1="4.5" x2="14" y2="4.5"></line>
+            <line x1="2" y1="8" x2="14" y2="8"></line>
+            <line x1="2" y1="11.5" x2="10" y2="11.5"></line>
+          </svg>
+          <span>INDEX</span>
+        </button>
+
+        <!-- Dark Brown / Light Theme Toggle -->
+        <button id="themeToggleBtn" type="button" aria-label="Toggle Dark Brown or Light theme" class="flex items-center gap-1.5 font-mono text-[11px] tracking-[0.18em] uppercase text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors py-2 px-1">
+          <svg id="themeIconSun" class="w-3.5 h-3.5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg id="themeIconMoon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <span id="themeLabel">DARK BROWN</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Sub-Header Meta Bar -->
+    <div class="max-w-[1440px] mx-auto px-5 sm:px-10">
+      <div class="hairline-b py-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] sm:text-[11px] tracking-[0.18em] uppercase text-[var(--text-muted)]">
+        <div>GRAPHIC ARTIST &amp; DEVELOPER</div>
+        <div class="flex items-center gap-2 text-[var(--text-primary)]">
+          <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent)] status-dot inline-block"></span>
+          <span>AVAILABLE FOR SELECT PROJECTS</span>
+        </div>
+        <div class="hidden sm:block">VOL. 01 — 2026</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <main>
+    <section class="relative max-w-[1440px] mx-auto px-5 sm:px-10 pt-4 sm:pt-8 pb-14 sm:pb-20 overflow-hidden">
+      <!-- Centerpiece Layered Composition -->
+      <div class="relative flex flex-col items-center justify-center min-h-[540px] sm:min-h-[680px] lg:min-h-[780px]">
+        
+        <!-- Giant Edge-to-Edge Background Typography: JIMMY -->
+        <div class="w-full flex flex-col items-center justify-center z-0 pointer-events-none select-none hero-reveal-item" style="transition-delay: 120ms;">
+          <h1 aria-label="JIMMY" class="hero-wordmark w-full text-center text-[31vw] sm:text-[31vw] lg:text-[31vw] xl:text-[435px] font-normal uppercase whitespace-nowrap overflow-visible transform scale-y-[1.18]">
+            JIMMY
+          </h1>
+        </div>
+
+        <!-- Lower-Right Callout Beside Portrait Right Arm/Elbow -->
+        <div
+          aria-label="Wala lang to"
+          class="relative sm:absolute z-20 mt-4 sm:mt-0 sm:right-[4%] md:right-[7%] lg:right-[10%] xl:right-[13%] sm:bottom-[21%] lg:bottom-[22%] pointer-events-none select-none hero-reveal-item"
+          style="transition-delay: 240ms;"
+        >
+          <div class="inline-flex flex-col items-start sm:items-end">
+            <span class="font-mono text-xs sm:text-sm md:text-[15px] font-medium tracking-[0.28em] uppercase text-[var(--accent)] pb-2">
+              WALA LANG TO
+            </span>
+            <div class="w-44 sm:w-56 md:w-64 flex flex-col gap-[3px]">
+              <span class="h-[1px] w-full bg-[#B99A6B]/55"></span>
+              <span class="h-[1px] w-4/5 self-end bg-[#B99A6B]/30"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Foreground Transparent Cutout Portrait Enlarged & Layered Right in Front of JIMMY -->
+        <div class="relative sm:absolute sm:-top-4 lg:-top-6 sm:bottom-0 z-10 -mt-32 sm:mt-0 w-[330px] sm:w-[440px] md:w-[510px] lg:w-[580px] flex flex-col items-center justify-end pointer-events-none hero-reveal-item" style="transition-delay: 220ms;">
+          <div class="relative w-full h-full flex items-end justify-center overflow-visible">
+            <img
+              id="hero-portrait"
+              src="Jim.png"
+              alt="Jimmy Portrait"
+              onerror="this.src='https://placehold.co/700x950/331B06/F9C995?text=JIMMY'"
+              class="w-full h-auto max-h-[540px] sm:max-h-[690px] lg:max-h-[790px] object-contain object-bottom drop-shadow-[0_24px_38px_rgba(34,17,3,0.85)] portrait-fade-mask"
+            />
+          </div>
+        </div>
+
+        <!-- Bottom Left Signature Block -->
+        <div class="w-full flex flex-col sm:flex-row sm:items-end justify-between gap-8 mt-6 sm:mt-auto z-20 pt-4">
+          <div class="hero-reveal-item" style="transition-delay: 280ms;">
+            <p class="font-mono text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-[var(--text-muted)] mb-2">
+              HELLO, I'M
+            </p>
+            <button
+              id="heroSignatureTrigger"
+              type="button"
+              title="Replay signature animation"
+              class="group text-left focus:outline-none py-1"
+            >
+              <span id="heroSignatureTarget" class="inline-block w-48 sm:w-56 h-16 sm:h-20 text-[var(--text-primary)] opacity-0 transition-opacity duration-300">
+                <svg viewBox="0 0 280 95" fill="none" class="w-full h-full overflow-visible">
+                  <path
+                    d="M28 54 C12 52, 8 34, 28 24 C48 14, 78 14, 72 42 C67 64, 52 86, 36 86 C23 86, 25 69, 44 61 C62 53, 81 47, 89 41 C91 49, 89 58, 95 58 C101 58, 108 44, 113 44 C117 44, 116 57, 121 57 C126 57, 132 45, 137 45 C141 45, 141 57, 147 57 C153 57, 160 44, 165 44 C169 44, 169 57, 174 57 C180 57, 186 45, 191 45 C195 45, 195 57, 201 57 C207 57, 214 45, 219 45 C223 45, 222 57, 228 57 C235 57, 241 46, 246 46 C249 54, 245 78, 232 82 C222 85, 224 68, 244 61 C256 57, 267 56, 274 56"
+                    stroke="currentColor"
+                    stroke-width="2.1"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <circle cx="94" cy="31" r="1.8" fill="currentColor" />
+                </svg>
+              </span>
+            </button>
+          </div>
+
+          <div class="sm:text-right hero-reveal-item" style="transition-delay: 340ms;">
+            <p class="font-mono text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-[var(--accent)] mb-1">
+              GRAPHIC ARTIST &amp; MORE
+            </p>
+            <p class="text-sm sm:text-base text-[var(--text-primary)]/90 font-normal">
+              Graphic artist, developer &amp; systems builder.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Split Two-Column Showcase: About Me (Left) & Feathered Autoplay Video (Right) -->
+    <section id="about" class="max-w-[1440px] mx-auto px-5 sm:px-10 py-14 sm:py-24 hairline-t">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <!-- Left Side: About Me -->
+        <div class="lg:col-span-6 space-y-6">
+          <div>
+            <span class="font-mono text-[11px] tracking-[0.22em] uppercase text-[var(--accent)] block mb-2">
+              01 // ABOUT ME
+            </span>
+            <h2 class="text-3xl sm:text-4xl lg:text-5xl font-medium tracking-tight leading-[1.12]">
+              Crafting visual warmth &amp; thoughtful digital systems.
+            </h2>
+          </div>
+
+          <p class="text-sm sm:text-base text-[var(--text-muted)] leading-relaxed">
+            Hey, I’m <span class="text-[var(--text-primary)] font-medium">Jimmy</span>—a graphic artist and developer passionate about blending clean editorial aesthetics with functional code. From visual branding and custom UI compositions to full-stack web experiences, I enjoy turning ideas into sharp, memorable digital work.
+          </p>
+
+          <p class="text-sm sm:text-base text-[var(--text-muted)]/85 leading-relaxed">
+            When I’m locked into my workspace, I focus on precision, smooth interactions, and designs that feel intentional down to the smallest detail.
+          </p>
+
+          <!-- Core Skills / Tags -->
+          <div class="flex flex-wrap gap-2 pt-1">
+            <span class="px-3.5 py-1.5 rounded-full bg-[var(--bg-card)] hairline-border font-mono text-[11px] text-[var(--text-primary)]">Graphic Design</span>
+            <span class="px-3.5 py-1.5 rounded-full bg-[var(--bg-card)] hairline-border font-mono text-[11px] text-[var(--text-primary)]">UI/UX Direction</span>
+            <span class="px-3.5 py-1.5 rounded-full bg-[var(--bg-card)] hairline-border font-mono text-[11px] text-[var(--text-primary)]">Frontend &amp; Web Dev</span>
+            <span class="px-3.5 py-1.5 rounded-full bg-[var(--bg-card)] hairline-border font-mono text-[11px] text-[var(--text-primary)]">Creative Systems</span>
+          </div>
+        </div>
+
+        <!-- Right Side: Borderless Non-Clickable Autoplay Video with Soft Faded Edges -->
+        <div id="video-showcase" class="lg:col-span-6 flex items-center justify-center pointer-events-none select-none">
+          <div class="relative w-full overflow-hidden video-feathered-mask">
+            <video
+              id="main-video-display"
+              src="JIMZ WORK.mp4"
+              autoplay
+              loop
+              muted
+              playsinline
+              disablepictureinpicture
+              controlslist="nodownload nofullscreen noremoteplayback"
+              class="w-full h-auto aspect-video object-cover block pointer-events-none select-none"
+            >
+              Your browser does not support the video tag.
+            </video>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="max-w-[1440px] mx-auto px-5 sm:px-10 py-14 sm:py-20 hairline-t">
+      <div class="rounded-2xl bg-[var(--bg-card)] hairline-border p-7 sm:p-10 lg:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+        <div class="max-w-xl">
+          <div class="flex items-center gap-2 font-mono text-[11px] tracking-[0.18em] uppercase text-[var(--accent)] mb-3">
+            <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent)] status-dot"></span>
+            <span>02 // INITIATE COLLABORATION</span>
+          </div>
+          <h3 class="text-3xl sm:text-4xl font-medium tracking-tight mb-3">
+            Let’s work together <span class="text-[var(--accent)]">↗</span>
+          </h3>
+          <p class="text-sm sm:text-base text-[var(--text-muted)] leading-relaxed">
+            Have a brand, web application, or creative project in mind? Reach out directly or copy my email below.
+          </p>
+        </div>
+
+        <div class="w-full lg:w-auto lg:min-w-[380px] space-y-4">
+          <!-- Copy Email Interactive Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-[var(--bg-primary)] hairline-border">
+            <span id="emailText" class="font-mono text-xs sm:text-sm tracking-wide">hello@jimmy.studio</span>
+            <button
+              id="copyEmailBtn"
+              type="button"
+              class="px-4 py-2 rounded-lg bg-[#865928] hover:bg-[#5C3206] text-[#FFFFFF] font-mono text-[11px] tracking-[0.14em] uppercase transition-colors"
+            >
+              Copy Email
+            </button>
+          </div>
+
+          <!-- Social Links -->
+          <div class="flex flex-wrap items-center justify-start lg:justify-end gap-5 pt-1 font-mono text-xs tracking-[0.16em] uppercase text-[var(--text-muted)]">
+            <a href="#about" class="hover:text-[var(--text-primary)] transition-colors">Behance ↗</a>
+            <a href="#about" class="hover:text-[var(--text-primary)] transition-colors">Dribbble ↗</a>
+            <a href="#about" class="hover:text-[var(--text-primary)] transition-colors">GitHub ↗</a>
+            <a href="#about" class="hover:text-[var(--text-primary)] transition-colors">LinkedIn ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Minimal Editorial Footer -->
+  <footer class="max-w-[1440px] mx-auto px-5 sm:px-10 py-8 hairline-t flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-[11px] tracking-[0.18em] uppercase text-[var(--text-muted)]">
+    <div>© 2026 JIMMY. ALL RIGHTS RESERVED.</div>
+    <div class="flex items-center gap-2">
+      <span>DARK BROWN PALETTE:</span>
+      <span class="w-3 h-3 rounded-full bg-[#221103] border border-[#B99A6B]" title="#221103 Dark Umber"></span>
+      <span class="w-3 h-3 rounded-full bg-[#5C3206]" title="#5C3206 Deep Umber"></span>
+      <span class="w-3 h-3 rounded-full bg-[#865928]" title="#865928 Chestnut"></span>
+      <span class="w-3 h-3 rounded-full bg-[#B99A6B]" title="#B99A6B Golden Tan"></span>
+      <span class="w-3 h-3 rounded-full bg-[#F9C995]" title="#F9C995 Peach Sand"></span>
+    </div>
+  </footer>
+
+  <!-- Slide-Over INDEX Drawer -->
+  <div id="indexDrawer" class="fixed inset-0 z-50 hidden">
+    <div id="indexBackdrop" class="absolute inset-0 bg-[#221103]/80 backdrop-blur-sm opacity-0 transition-opacity duration-300"></div>
+    <div id="indexPanel" class="absolute right-0 top-0 h-full w-full max-w-md bg-[var(--bg-primary)] hairline-border p-7 sm:p-10 flex flex-col justify-between translate-x-full transition-transform duration-300">
+      <div>
+        <div class="flex items-center justify-between pb-6 hairline-b">
+          <span class="font-mono text-xs tracking-[0.22em] uppercase text-[var(--accent)]">DIRECTORY / INDEX</span>
+          <button id="closeIndexBtn" type="button" class="font-mono text-xs tracking-[0.18em] uppercase text-[var(--text-muted)] hover:text-[var(--text-primary)] py-1 px-2">
+            CLOSE [ESC]
+          </button>
+        </div>
+
+        <ul class="mt-8 space-y-5">
+          <li>
+            <a href="#about" class="index-link flex items-baseline justify-between group py-2">
+              <span class="font-display text-4xl tracking-wide uppercase group-hover:text-[var(--accent)] transition-colors">01. ABOUT ME</span>
+              <span class="font-mono text-xs text-[var(--accent)]">BIO</span>
+            </a>
+          </li>
+          <li>
+            <a href="#contact" class="index-link flex items-baseline justify-between group py-2">
+              <span class="font-display text-4xl tracking-wide uppercase group-hover:text-[var(--accent)] transition-colors">02. CONTACT</span>
+              <span class="font-mono text-xs text-[var(--accent)]">OPEN</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="pt-6 hairline-t flex items-center justify-between font-mono text-[10px] tracking-[0.18em] uppercase text-[var(--text-muted)]">
+        <span>JIMMY PORTFOLIO</span>
+        <span>VOL. 01 — 2026</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBanner" class="fixed bottom-6 right-6 z-50 translate-y-20 opacity-0 pointer-events-none transition-all duration-300 bg-[#331B06] text-[#FFFFFF] border border-[#B99A6B]/45 px-4 py-3 rounded-xl shadow-2xl font-mono text-xs tracking-wider flex items-center gap-2.5">
+    <span class="w-2 h-2 rounded-full bg-[#F9C995]"></span>
+    <span id="toastMessage">Copied to clipboard</span>
+  </div>
+
+  <script>
+    // Intro Signature Writing + FLIP Glide-to-Hero Sequence
+    let introRunning = false;
+
+    function runSignatureIntroSequence() {
+      if (introRunning) return;
+      introRunning = true;
+
+      const body = document.body;
+      const overlay = document.getElementById('introOverlay');
+      const mover = document.getElementById('introSignatureMover');
+      const path = document.getElementById('introSignaturePath');
+      const dotI = document.getElementById('introSignatureDot');
+      const penTip = document.getElementById('penTipDot');
+      const heroTarget = document.getElementById('heroSignatureTarget');
+
+      if (!overlay || !mover || !path) {
+        body.classList.remove('overflow-hidden');
+        body.classList.add('hero-revealed');
+        introRunning = false;
+        return;
+      }
+
+      // Reset states cleanly
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      body.classList.add('overflow-hidden');
+      body.classList.remove('hero-revealed');
+
+      overlay.classList.remove('fade-out');
+      mover.style.transition = 'none';
+      mover.style.transform = 'translate3d(0px, 0px, 0px) scale(1)';
+
+      if (heroTarget) {
+        heroTarget.classList.remove('opacity-100');
+        heroTarget.classList.add('opacity-0');
+      }
+
+      if (dotI) {
+        dotI.classList.remove('opacity-100');
+        dotI.classList.add('opacity-0');
+      }
+
+      const totalLength = path.getTotalLength();
+      path.style.strokeDasharray = totalLength;
+      path.style.strokeDashoffset = totalLength;
+      path.classList.remove('is-writing');
+
+      // Force reflow before starting stroke write
+      void path.getBoundingClientRect();
+
+      const writeDuration = 1850;
+      const startTime = performance.now();
+      if (penTip) penTip.style.opacity = '1';
+      path.classList.add('is-writing');
+
+      // Synchronize glowing pen-tip dot along the SVG path
+      function animatePenTip(now) {
+        const elapsed = now - startTime;
+        const rawT = Math.min(elapsed / writeDuration, 1);
+        // Match cubic-bezier(0.35, 0, 0.25, 1) ease feel
+        const easedT = rawT < 0.5
+          ? 2 * rawT * rawT
+          : 1 - Math.pow(-2 * rawT + 2, 2) / 2;
+
+        const pt = path.getPointAtLength(easedT * totalLength);
+        if (penTip) {
+          penTip.setAttribute('cx', pt.x.toFixed(2));
+          penTip.setAttribute('cy', pt.y.toFixed(2));
+        }
+
+        // Dot the "i" right as the pen passes above x=94
+        if (rawT > 0.34 && dotI && dotI.classList.contains('opacity-0')) {
+          dotI.classList.remove('opacity-0');
+          dotI.classList.add('opacity-100');
+        }
+
+        if (rawT < 1) {
+          requestAnimationFrame(animatePenTip);
+        } else {
+          if (penTip) penTip.style.opacity = '0';
+
+          // Pause briefly after writing finishes, then FLIP glide down to bottom-left hero slot
+          setTimeout(() => {
+            const startRect = mover.getBoundingClientRect();
+            const endRect = heroTarget ? heroTarget.getBoundingClientRect() : startRect;
+
+            const startCenterX = startRect.left + startRect.width / 2;
+            const startCenterY = startRect.top + startRect.height / 2;
+            const endCenterX = endRect.left + endRect.width / 2;
+            const endCenterY = endRect.top + endRect.height / 2;
+
+            const deltaX = endCenterX - startCenterX;
+            const deltaY = endCenterY - startCenterY;
+            const scaleRatio = startRect.width ? endRect.width / startRect.width : 1;
+
+            // Reveal hero backdrop & elements while signature glides into place
+            body.classList.add('hero-revealed');
+            mover.style.transition = 'transform 1.05s cubic-bezier(0.22, 1, 0.36, 1)';
+            mover.style.transform = `translate3d(${deltaX}px, ${deltaY}px, 0px) scale(${scaleRatio})`;
+
+            // Fade overlay smoothly during flight
+            setTimeout(() => {
+              overlay.classList.add('fade-out');
+            }, 350);
+
+            // Hand off seamlessly to the permanent hero signature SVG
+            setTimeout(() => {
+              if (heroTarget) {
+                heroTarget.classList.remove('opacity-0');
+                heroTarget.classList.add('opacity-100');
+              }
+              body.classList.remove('overflow-hidden');
+              introRunning = false;
+            }, 1050);
+          }, 260);
+        }
+      }
+
+      requestAnimationFrame(animatePenTip);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      runSignatureIntroSequence();
+    });
+
+    // Allow replaying the signature animation when clicking JIMMY logo or bottom-left signature
+    const brandReplayBtn = document.getElementById('brandReplayBtn');
+    if (brandReplayBtn) {
+      brandReplayBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        runSignatureIntroSequence();
+      });
+    }
+
+    const heroSignatureTrigger = document.getElementById('heroSignatureTrigger');
+    if (heroSignatureTrigger) {
+      heroSignatureTrigger.addEventListener('click', () => {
+        runSignatureIntroSequence();
+      });
+    }
+
+    // Ensure seamless autoplay for the full-bleed showcase video
+    const mainVideo = document.getElementById('main-video-display');
+    if (mainVideo) {
+      mainVideo.muted = true;
+      mainVideo.play().catch(() => {});
+    }
+
+    // Theme Toggle (Dark Brown Default <-> Light Mode)
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const themeLabel = document.getElementById('themeLabel');
+    const themeIconSun = document.getElementById('themeIconSun');
+    const themeIconMoon = document.getElementById('themeIconMoon');
+
+    if (themeToggleBtn) {
+      themeToggleBtn.addEventListener('click', () => {
+        const htmlEl = document.documentElement;
+        const isDark = htmlEl.classList.contains('dark');
+        if (isDark) {
+          htmlEl.classList.remove('dark');
+          htmlEl.classList.add('light');
+          if (themeLabel) themeLabel.textContent = 'LIGHT';
+          if (themeIconMoon) themeIconMoon.classList.add('hidden');
+          if (themeIconSun) themeIconSun.classList.remove('hidden');
+        } else {
+          htmlEl.classList.remove('light');
+          htmlEl.classList.add('dark');
+          if (themeLabel) themeLabel.textContent = 'DARK BROWN';
+          if (themeIconSun) themeIconSun.classList.add('hidden');
+          if (themeIconMoon) themeIconMoon.classList.remove('hidden');
+        }
+      });
+    }
+
+    // Slide-Over Index Drawer
+    const indexDrawer = document.getElementById('indexDrawer');
+    const indexBackdrop = document.getElementById('indexBackdrop');
+    const indexPanel = document.getElementById('indexPanel');
+    const indexToggleBtn = document.getElementById('indexToggleBtn');
+    const closeIndexBtn = document.getElementById('closeIndexBtn');
+
+    function openIndexDrawer() {
+      if (!indexDrawer || !indexBackdrop || !indexPanel) return;
+      indexDrawer.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        indexBackdrop.classList.remove('opacity-0');
+        indexPanel.classList.remove('translate-x-full');
+      });
+    }
+
+    function closeIndexDrawer() {
+      if (!indexDrawer || !indexBackdrop || !indexPanel) return;
+      indexBackdrop.classList.add('opacity-0');
+      indexPanel.classList.add('translate-x-full');
+      setTimeout(() => {
+        indexDrawer.classList.add('hidden');
+      }, 300);
+    }
+
+    if (indexToggleBtn) indexToggleBtn.addEventListener('click', openIndexDrawer);
+    if (closeIndexBtn) closeIndexBtn.addEventListener('click', closeIndexDrawer);
+    if (indexBackdrop) indexBackdrop.addEventListener('click', closeIndexDrawer);
+    document.querySelectorAll('.index-link').forEach(link => {
+      link.addEventListener('click', closeIndexDrawer);
+    });
+
+    // Keyboard Escape Handler
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeIndexDrawer();
+      }
+    });
+
+    // Copy Email to Clipboard (iFrame safe)
+    const copyEmailBtn = document.getElementById('copyEmailBtn');
+    const emailText = document.getElementById('emailText');
+
+    copyEmailBtn.addEventListener('click', () => {
+      const tempInput = document.createElement('textarea');
+      tempInput.value = emailText.textContent.trim();
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast('Email copied: ' + tempInput.value);
+      } catch (err) {
+        showToast('hello@jimmy.studio');
+      }
+      document.body.removeChild(tempInput);
+    });
+
+    // Toast Helper
+    let toastTimeout;
+    function showToast(message) {
+      const toast = document.getElementById('toastBanner');
+      const toastMsg = document.getElementById('toastMessage');
+      toastMsg.textContent = message;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2600);
+    }
+  </script>
+</body>
+</html>
